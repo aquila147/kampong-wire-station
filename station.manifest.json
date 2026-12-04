@@ -1,0 +1,43 @@
+{
+  "name": "Kampong Wire Station",
+  "description": "A Kiro Crew App that assembles a short morning spoken programme (weather, scam warning, news) from three MCP tools and drives one senior's care Hub over HTTP.",
+  "sharedCrew": {
+    "enabled": true,
+    "familyReadAccess": true,
+    "description": "Shared Kiro Crew granting family members read access to the station's activity (programmes sent, segments dropped, and safety evaluations)."
+  },
+  "agents": [
+    {
+      "name": "Producer",
+      "entry": "agents/producer.py",
+      "description": "Assembles the daily programme (weather, scam, news), has the Safety Reviewer screen each segment in process, posts the kept segments to the Hub, and records the outcome in Crew memory.",
+      "schedule": {
+        "type": "daily",
+        "relativeTo": "PROGRAMME_TIME",
+        "offsetMinutes": -30,
+        "timezone": "Asia/Singapore",
+        "description": "Runs once daily 30 minutes before PROGRAMME_TIME (default 08:00 SGT), i.e. 07:30 SGT by default."
+      },
+      "reviewer": {
+        "name": "Safety Reviewer",
+        "entry": "agents/safety_reviewer.py",
+        "mode": "in-process",
+        "description": "In-process screening step the Producer invokes after assembly and before the send. Not a separately scheduled agent: it must finish before the programme is sent (Requirement 3.1)."
+      }
+    },
+    {
+      "name": "Watcher",
+      "entry": "agents/watcher.py",
+      "description": "Runs the Hub's safety evaluation on a schedule and records the returned action in Crew memory.",
+      "schedule": {
+        "type": "interval",
+        "everyMinutes": 5,
+        "description": "Runs every 5 minutes."
+      }
+    }
+  ],
+  "dashboard": {
+    "page": "dashboard/page.py",
+    "description": "One page showing the latest Hub safety state and the last programme."
+  }
+}
